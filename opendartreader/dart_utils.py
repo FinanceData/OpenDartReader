@@ -18,6 +18,29 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.3904.108 Safari/537.36'
 
+# 하위 문서가 하나뿐인 공시는 목차(node1/node2)가 없고 viewDoc(...) 호출만 있습니다.
+# DART 페이지는 viewDoc("rcpNo", "dcmNo", ...) 처럼 큰따옴표를 쓰므로 두 따옴표 모두 받습니다.
+_Q = r"""['"]"""
+SINGLE_PAGE_RE = (
+    r"viewDoc\(\s*" + r"\s*,\s*".join([_Q + r"(\d+)" + _Q] * 5 + [_Q + r"""([^'"\s]+)""" + _Q])
+)
+PDF_DOWNLOAD_RE = r"""openPdfDownload\(\s*['"](\d+)['"]\s*,\s*['"](\d+)['"]\s*\)"""
+
+
+def _find_rcp_dcm_no(html):
+    '''공시 뷰어 페이지(dsaf001/main.do) HTML에서 (rcp_no, dcm_no)를 찾습니다. 없으면 (None, None).'''
+    matches = re.findall(
+        r"\s+node[12]\['rcpNo'\][ =]+\"(\d+)\";"
+     + r"\s+node[12]\['dcmNo'\][ =]+\"(\d+)\";", html)
+    if not matches:
+        matches = re.findall(PDF_DOWNLOAD_RE, html)
+    if not matches:
+        matches = [m[:2] for m in re.findall(SINGLE_PAGE_RE, html)]
+    if matches:
+        return matches[0][0], matches[0][1]
+    return None, None
+
+
 def _validate_dates(start, end):
     start = to_datetime(start)
     end = to_datetime(end)
@@ -132,8 +155,7 @@ def sub_docs(rcp_no, match=None):
             df = df.sort_values('similarity', ascending=False)
         return df[['title', 'url']]
     else:
-        single_page_re = r"\t\tviewDoc\('(\d+)', '(\d+)', '(\d+)', '(\d+)', '(\d+)', '(\S+)',''\)\;"
-        matches = re.findall(single_page_re, r.text)
+        matches = re.findall(SINGLE_PAGE_RE, r.text)
         if len(matches) > 0:
             doc_title = BeautifulSoup(r.text, features="lxml").title.text.strip()
             m = matches[0]
@@ -141,7 +163,7 @@ def sub_docs(rcp_no, match=None):
             doc_url = f'http://dart.fss.or.kr/report/viewer.do?{params}'
             return pd.DataFrame([[doc_title, doc_url]], columns=['title', 'url'])
         else:
-            raise Exception(f'{url} 하위 페이지를 포함하고 있지 않습니다')
+            raise Exception(f'{r.url} 하위 페이지를 포함하고 있지 않습니다')
         
     return pd.DataFrame(None, columns=['title', 'url'])
        
@@ -182,16 +204,10 @@ def attach_files(arg): # rcp_no or URL
     url= arg if arg.startswith('http') else f"http://dart.fss.or.kr/dsaf001/main.do?rcpNo={arg}"
     r = requests.get(url, headers={'User-Agent': USER_AGENT})
 
-    rcp_no = dcm_no = None
-    matches = re.findall(
-        r"\s+node[12]\['rcpNo'\][ =]+\"(\d+)\";"
-     + r"\s+node[12]\['dcmNo'\][ =]+\"(\d+)\";", r.text)
-    if matches:
-        rcp_no = matches[0][0]
-        dcm_no = matches[0][1]
-
+    rcp_no, dcm_no = _find_rcp_dcm_no(r.text)
     if not dcm_no:
         print(f'{url} does not have download page. 다운로드 페이지를 포함하고 있지 않습니다.')
+        return dict()
 
     download_url = f'http://dart.fss.or.kr/pdf/download/main.do?rcp_no={rcp_no}&dcm_no={dcm_no}'
     r = requests.get(download_url, headers={'User-Agent': USER_AGENT})
