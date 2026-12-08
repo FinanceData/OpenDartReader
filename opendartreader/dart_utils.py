@@ -13,8 +13,23 @@ import pandas as pd
 import json
 import difflib
 import urllib3
+from dotenv import find_dotenv, load_dotenv
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+def load_env():
+    '''
+    .env 파일을 찾아 환경변수로 읽는다.
+    1) 현재 작업 폴더에서 시작해 상위 폴더로 올라가며 처음 찾은 .env
+    2) 홈 폴더의 ~/.env
+    먼저 읽은 값이 우선하며, 이미 설정된 환경변수는 덮어쓰지 않는다.
+    '''
+    cwd_env = find_dotenv(usecwd=True)
+    if cwd_env:
+        load_dotenv(cwd_env)
+    home_env = os.path.join(os.path.expanduser('~'), '.env')
+    if os.path.isfile(home_env):
+        load_dotenv(home_env)
 
 USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.3904.108 Safari/537.36'
 

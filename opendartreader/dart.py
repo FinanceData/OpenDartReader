@@ -5,7 +5,6 @@
 import requests
 import zipfile
 import os
-from dotenv import load_dotenv
 import io
 import glob
 import json
@@ -24,7 +23,7 @@ from . import dart_utils
 class OpenDartReader():
     # init corp_codes (회사 고유번호 데이터)
     def __init__(self, api_key=None):
-        load_dotenv()
+        dart_utils.load_env()
         if api_key is None:
             api_key = os.environ.get('DART_API_KEY')
         if not api_key:

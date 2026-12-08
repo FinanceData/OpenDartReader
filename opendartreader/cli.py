@@ -3,11 +3,11 @@ import os
 
 import click
 import pandas as pd
-from dotenv import load_dotenv
 
 from .dart import OpenDartReader
+from .dart_utils import load_env
 
-load_dotenv()
+load_env()
 
 _HELP = dict(help_option_names=['-h', '--help'])
 
