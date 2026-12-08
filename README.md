@@ -221,8 +221,13 @@ dart.finstate('삼성전자, SK하이닉스, 현대자동차', 2021)
 # 재무제표 XBRL 원본 파일 저장 (삼성전자 2021 사업보고서)
 dart.finstate_xml('20220308000798', save_as='삼성전자_2021_사업보고서_XBRL.zip')
 
-# 전체 재무제표 (삼성전자 2021 전체 재무제표)
-dart.finstate_all('005930', 2021)
+# 삼성전자 2021 사업보고서의 연결재무제표 (기본값: fs_div='CFS')
+dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='CFS')
+
+# 같은 사업보고서의 별도재무제표
+dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='OFS')
+
+# 연결 자료가 없으면 빈 DataFrame을 반환합니다. 별도 자료가 있다면 fs_div='OFS'로 조회합니다.
 
 # XBRL 표준계정과목체계(계정과목)
 dart.xbrl_taxonomy('BS1')
