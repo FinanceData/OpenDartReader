@@ -91,6 +91,10 @@ class OpenDartReader():
         corp = str(corp)
         if not corp.isdigit():
             df = self.corp_codes[self.corp_codes['corp_name'] == corp]
+            if len(df) > 1:
+                # 같은 이름의 회사가 여럿이면 상장사(종목코드 있음)를 먼저, 그다음 최근 수정된 회사를 선택
+                listed = df['stock_code'].fillna('').str.strip() != ''
+                df = df.assign(_listed=listed).sort_values(['_listed', 'modify_date'], ascending=False)
         elif corp.isdigit() and len(corp) == 6:
             df = self.corp_codes[self.corp_codes['stock_code'] == corp]
         else:
@@ -120,7 +124,12 @@ class OpenDartReader():
         return dart_finstate.finstate_xml(self.api_key, rcp_no, save_as=save_as)
 
     # 3-4. 단일회사 전체 재무제표
-    def finstate_all(self, corp, bsns_year, reprt_code='11011', fs_div='CFS'):
+    def finstate_all(self, corp, bsns_year, reprt_code='11011', fs_div='CFS', fallback=True):
+        '''
+        단일회사 전체 재무제표를 반환합니다. 결과의 fs_div 컬럼에 실제 조회한 구분('CFS'/'OFS')이 들어갑니다.
+        * fs_div: 'CFS'=연결재무제표(기본값), 'OFS'=별도(개별)재무제표
+        * fallback: fs_div='CFS'인데 연결재무제표가 없으면 별도재무제표(OFS)를 조회합니다 (기본값 True)
+        '''
         reprt_code_dict = {'11013':'1분기보고서', '11012':'반기보고서', '11014':'3분기보고서', '11011':'사업보고서'}
         fs_div_dict = {'CFS':'연결제무제표', 'OFS':'별도(개별)제무제표'}
         
@@ -133,8 +142,15 @@ class OpenDartReader():
         if not corp_code:
             raise ValueError(f'could not find "{corp}"')
         print(f"reprt_code='{reprt_code}', fs_div='{fs_div}' ({reprt_code_dict[reprt_code]}, {fs_div_dict[fs_div]})'")
-        return dart_finstate.finstate_all(self.api_key, corp_code, bsns_year, reprt_code=reprt_code, fs_div=fs_div)
-        
+        df = dart_finstate.finstate_all(self.api_key, corp_code, bsns_year, reprt_code=reprt_code, fs_div=fs_div)
+        if df.empty and fs_div == 'CFS' and fallback:
+            print("연결재무제표가 없어 별도재무제표를 조회합니다 (fs_div='OFS')")
+            fs_div = 'OFS'
+            df = dart_finstate.finstate_all(self.api_key, corp_code, bsns_year, reprt_code=reprt_code, fs_div=fs_div)
+        if not df.empty:
+            df['fs_div'] = fs_div
+        return df
+
     # 3-5. XBRL 표준계정과목체계(계정과목)
     def xbrl_taxonomy(self, sj_div):
         return dart_finstate.xbrl_taxonomy(self.api_key, sj_div=sj_div)

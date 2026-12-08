@@ -212,7 +212,9 @@ dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='CFS')
 # Separate (non-consolidated) statements from the same annual report
 dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='OFS')
 
-# Returns an empty DataFrame when there are no consolidated statements. If separate statements exist, query them with fs_div='OFS'.
+# If there are no consolidated statements, separate statements (fs_div='OFS') are fetched automatically. The fs_div column shows which one was returned.
+# Pass fallback=False to get consolidated statements only (an empty DataFrame if there are none).
+dart.finstate_all('005930', 2021, fs_div='CFS', fallback=False)
 
 dart.xbrl_taxonomy('BS1')
 

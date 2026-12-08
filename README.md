@@ -230,7 +230,9 @@ dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='CFS')
 # 같은 사업보고서의 별도재무제표
 dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='OFS')
 
-# 연결 자료가 없으면 빈 DataFrame을 반환합니다. 별도 자료가 있다면 fs_div='OFS'로 조회합니다.
+# 연결 자료가 없으면 자동으로 별도 자료(fs_div='OFS')를 조회합니다. 결과의 fs_div 컬럼으로 실제 구분을 확인할 수 있습니다.
+# 연결 자료만 원하면 fallback=False를 지정합니다 (연결 자료가 없으면 빈 DataFrame 반환).
+dart.finstate_all('005930', 2021, fs_div='CFS', fallback=False)
 
 # XBRL 표준계정과목체계(계정과목)
 dart.xbrl_taxonomy('BS1')
