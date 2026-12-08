@@ -139,6 +139,35 @@ class OpenDartReader():
     def xbrl_taxonomy(self, sj_div):
         return dart_finstate.xbrl_taxonomy(self.api_key, sj_div=sj_div)
 
+    # 3-6. 단일회사 주요 재무지표
+    # 3-7. 다중회사 주요 재무지표
+    def finindex(self, corp, bsns_year, reprt_code='11011', cl_code='M21'):
+        '''
+        주요 재무지표를 반환합니다 (2023 사업연도 이후).
+        * corp: 회사명, 종목코드, 고유번호. 쉼표로 구분해 여러 회사를 지정할 수 있습니다.
+        * cl_code: 'M21'=수익성, 'M22'=안정성, 'M23'=성장성, 'M24'=활동성 ('M210000' 형식도 가능)
+        '''
+        reprt_code_dict = {'11013':'1분기보고서', '11012':'반기보고서', '11014':'3분기보고서', '11011':'사업보고서'}
+        cl_code_dict = {'M21':'수익성지표', 'M22':'안정성지표', 'M23':'성장성지표', 'M24':'활동성지표'}
+
+        reprt_code = str(reprt_code)
+        if reprt_code not in reprt_code_dict:
+            raise ValueError(f'invalid reprt_code (use one of {reprt_code_dict})')
+        cl = str(cl_code).upper()
+        if cl.endswith('0000') and len(cl) == 7:
+            cl = cl[:3]
+        if cl not in cl_code_dict:
+            raise ValueError(f'invalid cl_code (use one of {cl_code_dict})')
+
+        code_list = []
+        for c in str(corp).split(','):
+            corp_code = self.find_corp_code(c.strip())
+            if not corp_code:
+                raise ValueError(f'could not find "{c.strip()}"')
+            code_list.append(corp_code)
+        return dart_finstate.finindex(self.api_key, ','.join(code_list), bsns_year,
+                                      reprt_code=reprt_code, idx_cl_code=cl + '0000')
+
     # 4. 지분공시 
     # 4-1. 지분공시 - 대량보유 상황보고
     def major_shareholders(self, corp):

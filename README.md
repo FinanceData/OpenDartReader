@@ -70,6 +70,9 @@ dart finstate "삼성전자, SK하이닉스, 현대자동차" 2025
 # 재무제표 XBRL 원본 파일 저장
 dart finstate-xml 20220308000798
 
+# 주요 재무지표 (2023 사업연도 이후, -c M21=수익성 M22=안정성 M23=성장성 M24=활동성)
+dart finindex "삼성전자" 2024 -c M21 --pretty
+
 # 주요 주주 조회
 dart shareholders "삼성전자"
 
@@ -231,6 +234,16 @@ dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='OFS')
 
 # XBRL 표준계정과목체계(계정과목)
 dart.xbrl_taxonomy('BS1')
+
+# 주요 재무지표 (2023 사업연도 이후 제공)
+# cl_code: 'M21'=수익성(기본값), 'M22'=안정성, 'M23'=성장성, 'M24'=활동성
+dart.finindex('삼성전자', 2024)
+dart.finindex('삼성전자', 2024, reprt_code='11011', cl_code='M22')
+
+# 여러 기업의 주요 재무지표
+dart.finindex('삼성전자, SK하이닉스', 2024, cl_code='M23')
+
+# 값은 API 응답 그대로(문자열) 반환합니다. 값이 없는 지표는 idx_val이 비어 있습니다.
 
 
 ### 4. 지분공시 ###

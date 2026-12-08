@@ -113,6 +113,20 @@ def finstate(ctx, corp, year, report, pretty):
 
 @main.command(context_settings=_HELP)
 @click.argument('corp')
+@click.argument('year')
+@click.option('--report', default='11011', help='Report code (11011: Business, 11012: Half, 11013: Q1, 11014: Q3)')
+@click.option('-c', '--cl-code', default='M21', type=click.Choice(['M21', 'M22', 'M23', 'M24'], case_sensitive=False),
+              help='Index class (M21: profitability, M22: stability, M23: growth, M24: activity)')
+@click.option('-p', '--pretty', is_flag=True, help='Pretty print output (human readable)')
+@click.pass_context
+def finindex(ctx, corp, year, report, cl_code, pretty):
+    """Get key financial indices (2023 business year and later)."""
+    dart = ctx.obj['dart']
+    df = dart.finindex(corp, year, report, cl_code)
+    output_result(df, pretty)
+
+@main.command(context_settings=_HELP)
+@click.argument('corp')
 @click.argument('keyword')
 @click.argument('year')
 @click.option('--report', default='11011', help='Report code (11011: Business, 11012: Half, 11013: Q1, 11014: Q3)')

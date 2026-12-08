@@ -82,3 +82,29 @@ def xbrl_taxonomy(api_key, sj_div='BS1'):
         print(jo)
         return pd.DataFrame()
     return pd.DataFrame(jo['list'])
+
+# 3-6 단일회사 주요 재무지표: api/fnlttSinglIndx.json
+# 3-7 다중회사 주요 재무지표: api/fnlttCmpnyIndx.json
+def finindex(api_key, corp_code, bsns_year, reprt_code='11011', idx_cl_code='M210000'):
+    '''
+    주요 재무지표(수익성·안정성·성장성·활동성)를 API 응답 그대로 데이터프레임으로 반환합니다.
+    * corp_code: 고유번호. 쉼표로 구분해 여러 회사를 지정하면 다중회사 API를 사용합니다.
+    * idx_cl_code: "M210000"=수익성, "M220000"=안정성, "M230000"=성장성, "M240000"=활동성
+    * 2023 사업연도 이후 데이터를 제공합니다. 값이 없는 지표는 idx_val이 비어 있습니다.
+    '''
+    url = 'https://opendart.fss.or.kr/api/'
+    url += 'fnlttCmpnyIndx.json' if ',' in corp_code else 'fnlttSinglIndx.json'
+    params = {
+        'crtfc_key': api_key,
+        'corp_code': corp_code,
+        'bsns_year':  bsns_year,   # 사업년도
+        'reprt_code': reprt_code,  # "11011"=사업보고서, "11012"=반기, "11013"=1분기, "11014"=3분기
+        'idx_cl_code': idx_cl_code,
+    }
+    r = requests.get(url, params=params)
+    jo = r.json()
+    if 'list' not in jo:
+        print(jo)
+        print('주요 재무지표는 2023 사업연도 이후 데이터를 제공합니다') if int(bsns_year) < 2023 else print()
+        return pd.DataFrame()
+    return pd.DataFrame(jo['list'])

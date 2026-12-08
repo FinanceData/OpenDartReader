@@ -75,6 +75,9 @@ dart finstate "삼성전자, SK하이닉스, 현대자동차" 2025
 # Save XBRL package
 dart finstate-xml 20220308000798
 
+# Key financial indices (business year 2023+; -c M21=profitability M22=stability M23=growth M24=activity)
+dart finindex "삼성전자" 2024 -c M21 --pretty
+
 # Major shareholders
 dart shareholders "삼성전자"
 
@@ -206,6 +209,11 @@ dart.finstate_xml('20220308000798', save_as='삼성전자_2021_사업보고서_X
 dart.finstate_all('005930', 2021)
 
 dart.xbrl_taxonomy('BS1')
+
+# Key financial indices (available for business year 2023 and later)
+# cl_code: 'M21'=profitability (default), 'M22'=stability, 'M23'=growth, 'M24'=activity
+dart.finindex('삼성전자', 2024)
+dart.finindex('삼성전자, SK하이닉스', 2024, cl_code='M23')
 
 
 ### 4. Shareholding disclosures ###
