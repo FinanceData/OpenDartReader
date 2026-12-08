@@ -206,7 +206,13 @@ dart.finstate('삼성전자, SK하이닉스, 현대자동차', 2021)
 
 dart.finstate_xml('20220308000798', save_as='삼성전자_2021_사업보고서_XBRL.zip')
 
-dart.finstate_all('005930', 2021)
+# Samsung Electronics 2021 annual report, consolidated statements (default: fs_div='CFS')
+dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='CFS')
+
+# Separate (non-consolidated) statements from the same annual report
+dart.finstate_all('005930', 2021, reprt_code='11011', fs_div='OFS')
+
+# Returns an empty DataFrame when there are no consolidated statements. If separate statements exist, query them with fs_div='OFS'.
 
 dart.xbrl_taxonomy('BS1')
 
