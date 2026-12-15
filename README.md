@@ -117,7 +117,7 @@ pip install --upgrade opendartreader
 ```
 
 ```python
-import OpenDartReader
+from opendartreader import OpenDartReader
 
 ### 0. 객체 생성 ###
 # 객체 생성 (API KEY 지정) 
@@ -298,8 +298,7 @@ fn = '[삼성전자]사업보고서_재무제표(2022.03.08)_ko.xls'
 dart.download(url, fn)
 
 # 첨부파일 모두 다운로드
-for k in dart.attach_files('20221111000817'):
-    url, fn = atts[k], k
+for fn, url in dart.attach_files('20221111000817').items():
     print(url, fn)
     dart.download(url, fn)
 
