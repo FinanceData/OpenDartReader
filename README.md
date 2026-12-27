@@ -117,7 +117,7 @@ pip install --upgrade opendartreader
 ```
 
 ```python
-from opendartreader import OpenDartReader
+import OpenDartReader
 
 ### 0. 객체 생성 ###
 # 객체 생성 (API KEY 지정) 
