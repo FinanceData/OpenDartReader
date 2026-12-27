@@ -23,6 +23,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["opendartreader"]
 
+# 'import OpenDartReader' 하위 호환용 모듈을 wheel에 포함
+[tool.hatch.build.targets.wheel.force-include]
+"OpenDartReader.py" = "OpenDartReader.py"
+
 [tool.pytest.ini_options]
 testpaths = ["opendartreader/tests"]
 norecursedirs = [".venv", "dist", "build"]
