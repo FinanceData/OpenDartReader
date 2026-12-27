@@ -117,7 +117,7 @@ pip install --upgrade opendartreader
 ```
 
 ```python
-from opendartreader import OpenDartReader
+import OpenDartReader
 
 ### 0. Client ###
 api_key = 'your_api_key_here'
