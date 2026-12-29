@@ -267,11 +267,11 @@ def list_presenter(presenter, start=None, end=None, report_type='지분공시', 
     * final: 최종 여부
     '''
 
-    # 시작일, 종료일이 없으면 당일부터 이전 1년으로 설정
-    if start is None:
-        start = (datetime.today() - timedelta(days=365)).strftime('%Y%m%d')
+    # 종료일이 없으면 당일, 시작일이 없으면 종료일 이전 1년으로 설정
     if end is None:
-        end = datetime.today().strftime('%Y%m%d')
+        end = datetime.today()
+    if start is None:
+        start = pd.to_datetime(end) - timedelta(days=365)
 
     report_type_value = []
     if report_type == '정기공시':
