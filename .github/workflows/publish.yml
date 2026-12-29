@@ -1,0 +1,71 @@
+# GitHub 릴리스를 게시하면 테스트, 빌드 후 PyPI에 배포합니다.
+# PyPI Trusted Publishing을 사용하므로 토큰이 필요 없습니다.
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: 태그와 패키지 버전 비교
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(uv version --short)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::태그($TAG)와 패키지 버전(v$version)이 다릅니다."
+            exit 1
+          fi
+
+      # test_basic.py는 DART_API_KEY와 실제 서버 조회가 필요해 제외
+      - name: 테스트
+        run: uv run --locked pytest --ignore=opendartreader/tests/test_basic.py
+
+      - name: 빌드
+        run: uv build
+
+      - name: 빌드한 wheel 설치 확인
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv run --isolated --no-project --with "$GITHUB_WORKSPACE"/dist/*.whl python -c "
+          import OpenDartReader
+          from opendartreader import OpenDartReader as cls
+          assert OpenDartReader is cls
+          "
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/opendartreader/
+    permissions:
+      id-token: write # Trusted Publishing에 필요
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
